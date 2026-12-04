@@ -1,0 +1,23 @@
+[Unit]
+Description=Enterprise Multi-Tier Backend Application
+After=network-online.target mariadb.service
+Wants=network-online.target
+Requires=mariadb.service
+
+[Service]
+Type=simple
+User=webapp
+Group=webapp
+WorkingDirectory=/var/www/webapp
+EnvironmentFile=/var/www/webapp/.env
+ExecStart=/var/www/webapp/.venv/bin/gunicorn --bind 127.0.0.1:8000 --workers 3 --timeout 60 app:app
+Restart=always
+RestartSec=2s
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+ReadWritePaths=/var/www/webapp/data /var/log/webapp
+
+[Install]
+WantedBy=multi-user.target
